@@ -1,21 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Moon, Sun, Download, Mail, Phone, MapPin, Code, Database, Rocket, Wrench, ExternalLink, Globe } from 'lucide-react';
+import {
+  Moon, Sun, Download, Mail, Phone, MapPin, Globe, Linkedin, Github, Car,
+  AppWindow, Database, Workflow, Server, ArrowUpRight
+} from 'lucide-react';
 import './App.css';
 
-function useTypewriter(text, speed = 38) {
-  const [displayed, setDisplayed] = useState('');
-  useEffect(() => {
-    setDisplayed('');
-    let i = 0;
-    const id = setInterval(() => {
-      i++;
-      setDisplayed(text.slice(0, i));
-      if (i >= text.length) clearInterval(id);
-    }, speed);
-    return () => clearInterval(id);
-  }, [text]);
-  return displayed;
-}
+const PUBLIC = process.env.PUBLIC_URL;
 
 function CountUp({ to, suffix = '' }) {
   const [val, setVal] = useState(0);
@@ -41,7 +31,13 @@ function CountUp({ to, suffix = '' }) {
       }
     }, { threshold: 0.5 });
     observer.observe(el);
-    return () => observer.disconnect();
+    // Le PDF ne doit jamais figer un compteur en pleine animation
+    const finish = () => { started.current = true; setVal(to); };
+    window.addEventListener('beforeprint', finish);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('beforeprint', finish);
+    };
   }, [to]);
   return <span ref={ref}>{val}{suffix}</span>;
 }
@@ -69,152 +65,176 @@ function Reveal({ children, delay = 0, className = '' }) {
   );
 }
 
+// Le PNG de l'avion sert de masque : il prend la couleur du thème, comme sur wingaerosystems.com
+function Plane({ className = '' }) {
+  const mask = `url(${PUBLIC}/plane.png)`;
+  return <span className={`plane ${className}`} aria-hidden="true" style={{ WebkitMaskImage: mask, maskImage: mask }} />;
+}
+
+// Logos des produits, repris de leurs sites : l'icône PNG de WingFuel, le LogoMark SVG du header de WingJobs
+function ProductLogo({ name }) {
+  if (name === 'wingfuel') {
+    return <img src={`${PUBLIC}/logos/wingfuel.png`} alt="" className="product-logo" />;
+  }
+  if (name === 'wingjobs') {
+    return (
+      <svg className="product-logo product-logo--wingjobs" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <path d="M2 18.5 30 4 17.5 26l-3.4-7.1L2 18.5Zm12.8-1.2 3.1 6.4 8-15.9-11.1 9.5Z" />
+      </svg>
+    );
+  }
+  return null;
+}
+
+function WasWordmark() {
+  return <span className="was-wordmark">WING <span className="aero">AERO</span> SYSTEMS</span>;
+}
+
 const content = {
   fr: {
     title: "Simon Dumas",
-    subtitle: "Data Engineer Junior\nDéveloppeur Python Full Stack",
+    subtitle: "Data & Software Engineer\nCo-fondateur · Wing Aero Systems",
     download: "Télécharger PDF",
+    switchLang: "Switch to English",
     status: "Disponible pour missions",
     contact: "Contact",
     license: "Permis B",
-    skills: "Expertise Technique",
+    skills: "Expertise technique",
     languages: "Langues",
-    statLabels: { flight: 'h de vol', internships: 'expériences DGAC' },
+    statLabels: { products: 'produits en service', operators: 'opérateurs suivis', flight: 'h de vol' },
     langItems: [
       { flag: "🇫🇷", name: "Français", level: "Langue maternelle" },
-      { flag: "🇬🇧", name: "Anglais", level: "TOEIC 965 pts (Mai 2025)\nFCL 055 VFR Niveau 5" }
+      { flag: "🇬🇧", name: "Anglais", level: "TOEIC 965 pts (mai 2025)\nFCL 055 VFR niveau 5" }
     ],
     sections: {
       profil: {
         title: "Profil",
-        text: "Data engineer junior, mon parcours à la DGAC m'a permis de me spécialiser dans l'optimisation de pipelines ETL et le traitement de données complexes (XML / SQL)."
+        text: "Data & software engineer. Alternant à la DGAC (CRNA-Ouest), j'y fiabilise des pipelines de données aéronautiques (XML / AIXM, SQL). Je suis aussi co-fondateur de Wing Aero Systems, qui conçoit des logiciels pour les aéroclubs, les pilotes et les opérateurs. Pilote privé sur mon temps libre."
       },
       services: {
-        title: "Compétences",
-        subtitle: "En alternance à la DGAC · Disponible pour des missions de courtes durées",
-        intro: "J'interviens sur la modernisation de flux de données et la création d'applications métier à forte valeur ajoutée.",
+        title: "Ce que je fais",
+        tag: "Freelance & Wing Aero Systems · en parallèle de l'alternance DGAC",
         cards: [
-          { title: "Ingénierie de Données", text: "Industrialisation et optimisation de pipelines ETL/ELT (Python). Ingestion de flux complexes (XML, API)." },
-          { title: "Développement SaaS & API", text: "Conception d'applications full-stack avec FastAPI (Python) et React. Architecture robuste et sécurisée." },
-          { title: "Solutions Temps Réel", text: "Dashboards interactifs et outils de monitoring avec mise à jour instantanée via WebSockets." },
-          { title: "Infrastructure", text: "VPS mutualisé (WingFuel, WingJobs, WingGames, ce CV) : reverse-proxy Caddy avec TLS automatique, conteneurs Docker, sauvegardes chiffrées." }
+          { title: "Applications métier", text: "Web apps pour les processus internes (saisie, suivi, validation), sur ordinateur et mobile. FastAPI, React, PWA." },
+          { title: "Data engineering", text: "Collecte, consolidation et contrôle de données : pipelines ETL, tableaux de bord, rapports et exports." },
+          { title: "Intégration de systèmes", text: "Connecter les logiciels existants (API, ATS, fichiers XML / CSV) pour supprimer les doubles saisies." },
+          { title: "Hébergement & exploitation", text: "VPS mutualisé, Docker, reverse-proxy TLS, sauvegardes chiffrées, supervision et maintenance." }
         ]
       },
       experience: {
-        title: "Expérience Professionnelle",
+        title: "Expérience",
         items: [
           {
-            date: "Avril 2026 - Présent",
-            job: "Data Engineer (Alternance DGAC)",
-            company: "CRNA-Ouest, DGAC - Brest",
-            tasks: [
-              "Optimisation de l'ETL : Refonte complète et industrialisation d'un flux monolithique pour le traitement de données aéronautiques",
-              "Performance Data : Gain de performance majeur via le tuning de requêtes SQL complexes et l'optimisation de scripts Python",
-              "Qualité & Fiabilité : Mise en place d'un ensemble de tests de cohérence et de validation de données automatisée",
-              "Infrastructure : Exploitation et configuration de ressources serveur dédiées pour le traitement de données à grande échelle"
+            date: "2026 – présent",
+            job: "Co-fondateur · Data & Software",
+            was: { url: "https://wingaerosystems.com", where: "Brest" },
+            intro: "Logiciels et données pour l'aviation. Conception et développement de solutions digitales pour l'industrie aéronautique.",
+            products: [
+              {
+                name: "WingFuel",
+                logo: "wingfuel",
+                kind: "Produit · En service",
+                live: true,
+                facts: ["Aéroclub de Brest Finistère", "plein saisi en < 30 s", "exports PDF · Excel · CSV"],
+                desc: "Gestion carburant pour aéroclubs. Le pilote scanne un QR code à la cuve, sans compte ni appli ; le trésorier suit le stock de chaque cuve en temps réel, reçoit des alertes de seuil avec prédiction de rupture et exporte la compta. Valorisation au coût moyen pondéré, détection des écarts d'index, journal d'audit, PWA avec notifications push.",
+                stack: ["Python", "FastAPI", "PostgreSQL", "React", "TypeScript", "PWA", "Docker"],
+                url: "https://wingfuel.fr", label: "wingfuel.fr"
+              },
+              {
+                name: "WingJobs",
+                logo: "wingjobs",
+                kind: "Produit · En service",
+                live: true,
+                facts: ["175 opérateurs", "700+ offres ouvertes", "scan toutes les 3 h"],
+                desc: "Agrège les offres pilote publiées sur les sites carrière des compagnies, opérateurs ACMI et d'aviation d'affaires (Europe, Golfe, Amérique du Nord), via API d'ATS, scraping et Playwright. Offres normalisées (rôle, QT, base, heures exigées), chaque chiffre extrait gardant la phrase qui le justifie ; détection des nouvelles offres et des postes pourvus, filtrage selon la licence du pilote, alertes email, rapports mensuels du marché.",
+                stack: ["Python", "FastAPI", "APScheduler", "Playwright", "SQLite", "React", "Leaflet"],
+                url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr"
+              }
             ]
           },
           {
-            date: "Avril - Juin 2025",
-            job: "Développeur Full Stack (Stage DGAC)",
-            company: "CRNA-Ouest, DGAC - Brest",
+            date: "Août 2026 – présent",
+            job: "Développeur Full Stack · Freelance",
+            company: "France Danse Fédération · fédération nationale",
+            link: { url: "https://francedansefederation.com", label: "francedansefederation.com" },
             tasks: [
-              "Conception d'une application de monitoring temps réel pour la gestion des zones militaires",
-              "Flux de données Live : Implémentation de WebSockets pour la synchronisation instantanée des données d'exploitation",
-              "Digitalisation métier : Remplacement d'un processus critique manuel par une solution numérique centralisée",
-              "Technologies : Python, WebSockets, MySQL, JavaScript"
-            ]
+              "Mission au forfait : cadrage et chiffrage en modules, audit de l'ancien site, évolutions sur demande du client",
+              "Site public Astro optimisé SEO, avec une charte graphique créée de zéro",
+              "Application métier pour les structures affiliées et la fédération : adhérents et réinscription annuelle, import CSV/Excel avec rapport d'erreurs, licences PDF générées et envoyées automatiquement, inscriptions aux stages et compétitions, tableau de bord et exports",
+              "Sécurité & RGPD : minimisation des données, sessions httpOnly avec protection CSRF, limitation des tentatives de connexion, durcissement post-pentest ; CI GitHub Actions, tests pytest, sauvegardes"
+            ],
+            stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Tailwind", "Docker", "CI/CD"]
+          },
+          {
+            date: "Avril 2026 – présent",
+            job: "Data Engineer (alternance)",
+            company: "DGAC · CRNA-Ouest, Brest",
+            tasks: [
+              "Optimisation de l'ETL : refonte complète et industrialisation d'un flux monolithique de traitement de données aéronautiques",
+              "Performance : gain majeur via le tuning de requêtes SQL complexes et l'optimisation de scripts Python",
+              "Qualité & fiabilité : tests automatisés de cohérence et de validation des données",
+              "Infrastructure : exploitation et configuration de ressources serveur dédiées au traitement de données à grande échelle"
+            ],
+            stack: ["Python", "SQL", "XML / AIXM", "ETL"]
+          },
+          {
+            date: "Avril – juin 2025",
+            job: "Développeur Full Stack (stage)",
+            company: "DGAC · CRNA-Ouest, Brest",
+            tasks: [
+              "Application de monitoring temps réel pour la gestion des zones militaires",
+              "Flux live : WebSockets pour la synchronisation instantanée des données d'exploitation",
+              "Digitalisation : remplacement d'un processus critique manuel par une solution numérique centralisée"
+            ],
+            stack: ["Python", "WebSockets", "MySQL", "JavaScript"]
           }
         ]
       },
       projets: {
-        title: "Projets",
+        title: "Autres projets",
         items: [
-          {
-            badgeLabel: "SaaS · Production",
-            badgeType: "production",
-            title: "WingFuel — Gestion Logistique SaaS",
-            subtitle: "Fondateur & Développeur · wingfuel.fr",
-            desc: "SaaS complet de gestion carburant pour l'Aviation Générale. Architecture multi-tenant, moteur de valorisation financière (PMP), statistiques et exports PDF (coût de l'heure de vol), PWA avec notifications push, supervision sécurité (détection d'intrusion) et sauvegardes chiffrées — utilisé quotidiennement par des pilotes d'aéroclub.",
-            stack: ["Python", "FastAPI", "React", "PWA", "PostgreSQL", "Docker", "VPS"],
-            link: { url: "https://wingfuel.fr", label: "wingfuel.fr →" }
-          },
-          {
-            badgeLabel: "Freelance · Production",
-            badgeType: "production",
-            title: "France Danse Fédération — Plateforme fédérale",
-            subtitle: "Freelance (WingFuel) · francedansefederation.com",
-            desc: "Plateforme complète pour une fédération de danse : site vitrine public (Astro, optimisé SEO) et application métier privée. Gestion des structures affiliées et des adhérents, réinscription N+1, import CSV/XLSX avec rapport d'erreurs, génération automatique des licences PDF, tableau de bord admin et exports. Auth JWT sécurisée, CI/CD, sauvegardes, correctifs post-pentest et conformité RGPD.",
-            stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Docker", "Caddy", "CI/CD"],
-            link: { url: "https://francedansefederation.com", label: "francedansefederation.com →" }
-          },
-          {
-            badgeLabel: "Projet Personnel · En production",
-            badgeType: "personal",
-            title: "WingJobs",
-            subtitle: "Veille Recrutement PNT · jobs.wingfuel.fr",
-            desc: "Agrège les offres pilote de 78 opérateurs européens (29 pays), scannés toutes les 3 h via APIs ATS, scraping HTML et Playwright. Offres normalisées (rôle, qualification de type, base, heures de vol exigées), nouveautés et expirations détectées automatiquement, carte interactive, pages SEO par offre et par opérateur, comptes pilote avec alertes email (connexion par lien magique).",
-            stack: ["Python", "FastAPI", "Playwright", "SQLite", "React", "Leaflet"],
-            link: { url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr →" }
-          },
-          {
-            badgeLabel: "Jeu · Accès anticipé",
-            badgeType: "personal",
-            title: "WingGames — Hub & Wings",
-            subtitle: "Jeu de gestion aéroportuaire · games.wingfuel.fr",
-            desc: "Jeu de gestion dans le navigateur : partir d'une bande en herbe sur le vrai plan de l'aéroport de Brest (OpenStreetMap) et en faire un hub en six ans, en dirigeant l'aéroport et sa propre compagnie (flotte, ~50 lignes européennes, météo, régulateur). Monorepo TypeScript : simulation déterministe et rejouable séparée du rendu WebGL, contenu validé par schémas.",
-            stack: ["TypeScript", "React", "PixiJS", "Zod", "Vitest", "OpenStreetMap"],
-            link: { url: "https://games.wingfuel.fr", label: "games.wingfuel.fr →" }
-          }
-        ],
-        secondary: [
-          {
-            badgeLabel: "Académique",
-            badgeType: "academic",
-            title: "UBHome",
-            subtitle: "Plateforme SaaS Étudiante · M1, équipe de 3",
-            desc: "Hub étudiant : forum, messagerie, calendrier interactif CRUD, profils et dashboards par rôle. Auth sociale via django-allauth.",
-            stack: ["Django 5", "PostgreSQL", "Tailwind CSS", "JavaScript"],
-            link: { url: "https://github.com/SimDms29/UBHome", label: "GitHub →" }
-          }
-        ],
-        mention: {
-          label: "Également",
-          title: "java-idl-network-architecture",
-          desc: "Architecture réseau Java · Design Patterns GoF : Visitor, Factory, Facade, Observer · JUnit",
-          url: "https://github.com/SimDms29/java-idl-network-architecture"
-        }
+          { title: "Hub & Wings", desc: "Jeu de gestion aéroportuaire dans le navigateur, simulation déterministe · TypeScript, PixiJS · accès anticipé", url: "https://games.wingfuel.fr" },
+          { title: "UBHome", desc: "Hub étudiant : forum, messagerie, calendrier · M1, équipe de 3 · Django, PostgreSQL", url: "https://github.com/SimDms29/UBHome" },
+          { title: "java-idl-network-architecture", desc: "Architecture réseau Java · design patterns GoF, JUnit", url: "https://github.com/SimDms29/java-idl-network-architecture" }
+        ]
       },
       formation: {
         title: "Formation",
         items: [
-          { date: "2025 - 2027", title: "Master ILIADE", school: "UBO - Brest", desc: "Ingénierie du Logiciel" },
-          { date: "2022 - 2025", title: "Licence en Informatique", school: "UBO - Brest", desc: "Fondements, algorithmique et bases de données" },
-          { date: "2022", title: "Baccalauréat Général", school: "Lycée de l'Iroise - Brest", desc: "Spécialités Mathématiques et Physique, Mention Bien." }
+          { date: "2025 – 2027", title: "Master ILIADE", school: "UBO · Brest", desc: "Ingénierie du logiciel · M2 en cours" },
+          { date: "2022 – 2025", title: "Licence en Informatique", school: "UBO · Brest", desc: "Fondements, algorithmique et bases de données" },
+          { date: "2022", title: "Baccalauréat Général", school: "Lycée de l'Iroise · Brest", desc: "Spécialités Mathématiques et Physique, mention Bien" }
         ]
       },
       activites: {
-        title: "Activités & Engagement",
+        title: "Aviation",
         ppl: {
           date: "2023",
           title: "Licence de Pilote Privé (PPL)",
           school: "Aéroclub Brest Finistère",
-          desc: "140+ heures de vol. Qualifications : EFIS, Pas Variable, Train Classique. FCL 055 (Anglais radio)."
+          desc: "140+ heures de vol. Qualifications : EFIS, pas variable, train classique. FCL 055 (anglais radio)."
         }
+      },
+      references: {
+        title: "Références",
+        items: [
+          { name: "Damien Archer", company: "DGAC · CRNA-Ouest, Pôle DATA", email: "damien.archer@aviation-civile.gouv.fr" }
+        ]
       }
     },
-    footer: "© 2026 Simon Dumas - Junior Data & Software"
+    footer: "© 2026 Simon Dumas · Data & Software · Wing Aero Systems"
   },
   en: {
     title: "Simon Dumas",
-    subtitle: "Junior Data Engineer & Full Stack Python Developer",
+    subtitle: "Data & Software Engineer\nCo-founder · Wing Aero Systems",
     download: "Download PDF",
+    switchLang: "Passer en français",
     status: "Available for projects",
     contact: "Contact",
-    license: "Driving License",
-    skills: "Technical Expertise",
+    license: "Driving licence",
+    skills: "Technical expertise",
     languages: "Languages",
-    statLabels: { flight: 'flight hrs', internships: 'DGAC roles' },
+    statLabels: { products: 'live products', operators: 'operators tracked', flight: 'flight hrs' },
     langItems: [
       { flag: "🇫🇷", name: "French", level: "Native speaker" },
       { flag: "🇬🇧", name: "English", level: "TOEIC 965 pts (May 2025)\nFCL 055 VFR Level 5 (ICAO)" }
@@ -222,131 +242,159 @@ const content = {
     sections: {
       profil: {
         title: "Profile",
-        text: "Junior in data engineering and SaaS development. My experience at the French DGAC focuses on optimizing critical ETL pipelines and processing complex standards (AIXM). Driven by technical efficiency, I transform heavy business logic into fluid, high-performance, and scalable architectures."
+        text: "Data & software engineer. Apprentice at the French civil aviation authority (DGAC, CRNA-Ouest), where I make aeronautical data pipelines more reliable (XML / AIXM, SQL). I'm also co-founder of Wing Aero Systems, which builds software for flying clubs, pilots and operators. Private pilot in my spare time."
       },
       services: {
-        title: "Expertise",
-        subtitle: "Apprentice at the French DGAC · Available for short-term missions",
-        intro: "I modernize data flows and build high-value custom software solutions.",
+        title: "What I do",
+        tag: "Freelance & Wing Aero Systems · alongside my DGAC apprenticeship",
         cards: [
-          { title: "Data Engineering", text: "ETL/ELT pipeline industrialization and optimization (Python). Complex data ingestion (XML, API)." },
-          { title: "SaaS & API Dev", text: "Full-stack application design using FastAPI (Python) and React. Focused on performance and security." },
-          { title: "Real-time Solutions", text: "Interactive monitoring dashboards with instant data updates via WebSockets." },
-          { title: "Infra", text: "Shared VPS (WingFuel, WingJobs, WingGames, this CV): Caddy reverse proxy with automatic TLS, Docker containers, encrypted backups." }
+          { title: "Business applications", text: "Web apps for internal processes (data entry, tracking, approval), on desktop and mobile. FastAPI, React, PWA." },
+          { title: "Data engineering", text: "Collecting, consolidating and checking data: ETL pipelines, dashboards, reports and exports." },
+          { title: "Systems integration", text: "Connecting existing software (APIs, ATS, XML / CSV files) to remove duplicate data entry." },
+          { title: "Hosting & operations", text: "Shared VPS, Docker, TLS reverse proxy, encrypted backups, monitoring and maintenance." }
         ]
       },
       experience: {
-        title: "Work Experience",
+        title: "Experience",
         items: [
           {
-            date: "April 2026 - Present",
-            job: "Data Engineer (Apprenticeship, DGAC)",
-            company: "CRNA-Ouest, French ATC - Brest",
-            tasks: [
-              "ETL Optimization: Complete overhaul and industrialization of a monolithic flow for aeronautical data",
-              "Data Performance: Significant performance gains through complex SQL tuning and Python script optimization",
-              "Quality & Reliability: Implementing an automated data validation and consistency testing framework",
-              "Infrastructure: Managing and configuring dedicated server resources for large-scale data processing"
+            date: "2026 – present",
+            job: "Co-founder · Data & Software",
+            was: { url: "https://wingaerosystems.com/en/", where: "Brest, France" },
+            intro: "Software and data for aviation. Designing and building digital solutions for the aviation industry.",
+            products: [
+              {
+                name: "WingFuel",
+                logo: "wingfuel",
+                kind: "Product · Live",
+                live: true,
+                facts: ["Aéroclub de Brest Finistère", "refuel logged in < 30 s", "PDF · Excel · CSV exports"],
+                desc: "Fuel management for flying clubs. Pilots scan a QR code at the tank, with no account and no app; the treasurer tracks each tank's stock in real time, gets low-stock alerts with run-out prediction and exports accounting data. Weighted average cost valuation, meter discrepancy detection, audit log, PWA with push notifications.",
+                stack: ["Python", "FastAPI", "PostgreSQL", "React", "TypeScript", "PWA", "Docker"],
+                url: "https://wingfuel.fr", label: "wingfuel.fr"
+              },
+              {
+                name: "WingJobs",
+                logo: "wingjobs",
+                kind: "Product · Live",
+                live: true,
+                facts: ["175 operators", "700+ open positions", "scanned every 3 h"],
+                desc: "Aggregates pilot vacancies from the career sites of airlines, ACMI and business aviation operators (Europe, Gulf, North America) through ATS APIs, scraping and Playwright. Listings are normalized (role, type rating, base, required hours) and every extracted figure keeps the sentence that supports it; new and filled positions are detected, jobs are filtered by the pilot's licence, with email alerts and monthly market reports.",
+                stack: ["Python", "FastAPI", "APScheduler", "Playwright", "SQLite", "React", "Leaflet"],
+                url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr"
+              }
             ]
           },
           {
-            date: "April - June 2025",
-            job: "Full Stack Developer (DGAC Mission)",
-            company: "CRNA-Ouest, French ATC - Brest",
+            date: "August 2026 – present",
+            job: "Full Stack Developer · Freelance",
+            company: "France Danse Fédération · national dance federation",
+            link: { url: "https://francedansefederation.com", label: "francedansefederation.com" },
             tasks: [
-              "Developed a real-time monitoring application for military airspace data",
-              "Live Data Flows: Implemented WebSockets for instant synchronization of operational data",
-              "Digital Impact: Replaced a critical manual process with a centralized digital solution",
-              "Stack: Python, WebSockets, MySQL, JavaScript"
-            ]
+              "Fixed-price engagement: scoped and quoted in modules, audit of the legacy site, ongoing change requests from the client",
+              "SEO-optimized public Astro site, with a visual identity designed from scratch",
+              "Business application for affiliated clubs and the federation: members and yearly re-registration, CSV/Excel import with error reports, PDF licences generated and emailed automatically, course and competition registrations, dashboard and exports",
+              "Security & GDPR: data minimization, httpOnly sessions with CSRF protection, login rate limiting, post-pentest hardening; GitHub Actions CI, pytest tests, backups"
+            ],
+            stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Tailwind", "Docker", "CI/CD"]
+          },
+          {
+            date: "April 2026 – present",
+            job: "Data Engineer (apprenticeship)",
+            company: "DGAC (French ATC) · CRNA-Ouest, Brest",
+            tasks: [
+              "ETL optimization: complete overhaul and industrialization of a monolithic aeronautical data flow",
+              "Performance: significant gains through complex SQL tuning and Python script optimization",
+              "Quality & reliability: automated data consistency and validation tests",
+              "Infrastructure: running and configuring dedicated server resources for large-scale data processing"
+            ],
+            stack: ["Python", "SQL", "XML / AIXM", "ETL"]
+          },
+          {
+            date: "April – June 2025",
+            job: "Full Stack Developer (internship)",
+            company: "DGAC (French ATC) · CRNA-Ouest, Brest",
+            tasks: [
+              "Real-time monitoring application for military airspace management",
+              "Live data: WebSockets for instant synchronization of operational data",
+              "Digitalization: replaced a critical manual process with a centralized digital solution"
+            ],
+            stack: ["Python", "WebSockets", "MySQL", "JavaScript"]
           }
         ]
       },
       projets: {
-        title: "Projects",
+        title: "Other projects",
         items: [
-          {
-            badgeLabel: "SaaS · Live",
-            badgeType: "production",
-            title: "WingFuel — Aviation Fuel SaaS",
-            subtitle: "Founder & Lead Developer · wingfuel.fr",
-            desc: "Full-stack fuel management SaaS for general aviation. Multi-tenant architecture, Weighted Average Cost engine, statistics and PDF exports (cost per flight hour), PWA with push notifications, security monitoring (intrusion detection) and encrypted backups — used daily by air club pilots.",
-            stack: ["Python", "FastAPI", "React", "PWA", "PostgreSQL", "Docker", "VPS"],
-            link: { url: "https://wingfuel.fr", label: "wingfuel.fr →" }
-          },
-          {
-            badgeLabel: "Freelance · Live",
-            badgeType: "production",
-            title: "France Danse Fédération — Federation Platform",
-            subtitle: "Freelance (WingFuel) · francedansefederation.com",
-            desc: "End-to-end platform for a national dance federation: public SEO-optimized Astro website plus a private business application. Affiliated club and member management, yearly re-registration, CSV/XLSX import with error reporting, automated PDF license generation, admin dashboard and exports. Secure JWT auth, CI/CD, automated backups, post-pentest hardening and GDPR compliance.",
-            stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Docker", "Caddy", "CI/CD"],
-            link: { url: "https://francedansefederation.com", label: "francedansefederation.com →" }
-          },
-          {
-            badgeLabel: "Personal Project · Live",
-            badgeType: "personal",
-            title: "WingJobs",
-            subtitle: "Pilot Job Monitor · jobs.wingfuel.fr",
-            desc: "Aggregates pilot job listings from 78 European operators (29 countries), scanned every 3 hours via ATS APIs, HTML scraping and Playwright. Normalized listings (role, type rating, base, required flight hours), automatic detection of new and expired jobs, interactive map, SEO pages per job and operator, pilot accounts with email alerts (magic-link sign-in).",
-            stack: ["Python", "FastAPI", "Playwright", "SQLite", "React", "Leaflet"],
-            link: { url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr →" }
-          },
-          {
-            badgeLabel: "Game · Early Access",
-            badgeType: "personal",
-            title: "WingGames — Hub & Wings",
-            subtitle: "Airport management game · games.wingfuel.fr",
-            desc: "Browser management game: start from a grass strip on the real layout of Brest airport (OpenStreetMap) and grow it into a hub over six years, running both the airport and your own airline (fleet, ~50 European routes, weather, regulator). TypeScript monorepo: deterministic, replayable simulation decoupled from WebGL rendering, schema-validated content.",
-            stack: ["TypeScript", "React", "PixiJS", "Zod", "Vitest", "OpenStreetMap"],
-            link: { url: "https://games.wingfuel.fr", label: "games.wingfuel.fr →" }
-          }
-        ],
-        secondary: [
-          {
-            badgeLabel: "Academic",
-            badgeType: "academic",
-            title: "UBHome",
-            subtitle: "Student SaaS Platform · M1, 3-person team",
-            desc: "Student hub: forum, messaging, interactive calendar (CRUD), profiles and role-based dashboards. Social auth via django-allauth.",
-            stack: ["Django 5", "PostgreSQL", "Tailwind CSS", "JavaScript"],
-            link: { url: "https://github.com/SimDms29/UBHome", label: "GitHub →" }
-          }
-        ],
-        mention: {
-          label: "Also",
-          title: "java-idl-network-architecture",
-          desc: "Java network architecture · GoF Design Patterns: Visitor, Factory, Facade, Observer · JUnit coverage",
-          url: "https://github.com/SimDms29/java-idl-network-architecture"
-        }
+          { title: "Hub & Wings", desc: "Browser airport management game, deterministic simulation · TypeScript, PixiJS · early access", url: "https://games.wingfuel.fr" },
+          { title: "UBHome", desc: "Student hub: forum, messaging, calendar · M1, 3-person team · Django, PostgreSQL", url: "https://github.com/SimDms29/UBHome" },
+          { title: "java-idl-network-architecture", desc: "Java network architecture · GoF design patterns, JUnit", url: "https://github.com/SimDms29/java-idl-network-architecture" }
+        ]
       },
       formation: {
         title: "Education",
         items: [
-          { date: "2025 - 2027", title: "Master's in Computer Science", school: "UBO - Brest", desc: "Software Engineering track" },
-          { date: "2022 - 2025", title: "Bachelor's in Computer Science", school: "UBO - Brest", desc: "Algorithms and database foundations" },
-          { date: "2022", title: "High School Diploma", school: "Lycée de l'Iroise - Brest", desc: "Math & Physics major, graduated with Honors." }
+          { date: "2025 – 2027", title: "Master's in Computer Science", school: "UBO · Brest", desc: "Software Engineering track · 2nd year" },
+          { date: "2022 – 2025", title: "Bachelor's in Computer Science", school: "UBO · Brest", desc: "Algorithms and database foundations" },
+          { date: "2022", title: "High School Diploma", school: "Lycée de l'Iroise · Brest", desc: "Math & Physics major, graduated with honors" }
         ]
       },
       activites: {
-        title: "Skills & Interests",
+        title: "Aviation",
         ppl: {
           date: "2023",
-          title: "Private Pilot License (PPL)",
+          title: "Private Pilot Licence (PPL)",
           school: "Brest Finistère Flying Club",
-          desc: "140+ flight hours. Ratings: EFIS, Variable Pitch, Tailwheel. FCL 055 (English Proficiency)."
+          desc: "140+ flight hours. Ratings: EFIS, variable pitch, tailwheel. FCL 055 (English proficiency)."
         }
+      },
+      references: {
+        title: "References",
+        items: [
+          { name: "Damien Archer", company: "DGAC · CRNA-Ouest, Data unit", email: "damien.archer@aviation-civile.gouv.fr" }
+        ]
       }
     },
-    footer: "© 2026 Simon Dumas - Data & Software Junior"
+    footer: "© 2026 Simon Dumas · Data & Software · Wing Aero Systems"
   }
 };
 
 const skillsList = [
-  'Data Engineering', 'Python', 'FastApi', 'SQL Optimization', 'PostgreSQL',
-  'ETL Industrialization', 'Architecture SaaS', 'React', 'TypeScript',
-  'WebSockets', 'Playwright', 'Docker', 'Caddy', 'Linux / VPS Management'
+  'Python', 'SQL / PostgreSQL', 'ETL', 'XML / AIXM', 'FastAPI', 'React', 'TypeScript',
+  'Playwright', 'Scraping', 'PWA', 'WebSockets', 'Docker', 'Linux / VPS', 'CI/CD'
 ];
+
+const serviceIcons = [AppWindow, Database, Workflow, Server];
+
+const sectionIds = ['profil', 'services', 'experience', 'projets', 'formation', 'activites', 'references'];
+
+function Stack({ items }) {
+  return (
+    <ul className="chips">
+      {items.map((s, i) => <li key={i}>{s}</li>)}
+    </ul>
+  );
+}
+
+function ProductCard({ p }) {
+  return (
+    <article className="product-card">
+      <div className="product-head">
+        <span className={`proj-badge${p.live ? ' proj-badge--live' : ''}`}>{p.kind}</span>
+        <a href={p.url} target="_blank" rel="noopener noreferrer" className="product-link">
+          {p.label}<ArrowUpRight size={13} className="link-arrow" />
+        </a>
+      </div>
+      <div className="product-title">
+        {p.logo && <ProductLogo name={p.logo} />}
+        <h4 className="product-name">{p.name}</h4>
+      </div>
+      <p className="product-facts">{p.facts.map((f, i) => <span key={i}>{f}</span>)}</p>
+      <p className="product-desc">{p.desc}</p>
+      <Stack items={p.stack} />
+    </article>
+  );
+}
 
 export default function CVApp() {
   const [darkMode, setDarkMode] = useState(true);
@@ -354,13 +402,12 @@ export default function CVApp() {
   const [activeSection, setActiveSection] = useState('');
 
   const t = content[lang];
-  const typedSubtitle = useTypewriter(t.subtitle, 38);
+  const s = t.sections;
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['profil', 'services', 'experience', 'projets', 'formation', 'activites'];
       const scrollPosition = window.scrollY + 200;
-      for (const section of sections) {
+      for (const section of sectionIds) {
         const element = document.getElementById(section);
         if (element && scrollPosition >= element.offsetTop && scrollPosition < element.offsetTop + element.offsetHeight) {
           setActiveSection(section);
@@ -376,35 +423,35 @@ export default function CVApp() {
     document.body.className = darkMode ? 'dark-mode' : 'light-mode';
   }, [darkMode]);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const sectionClass = (id) => `content-section tile${activeSection === id ? ' active' : ''}`;
+
   return (
     <div className={`app-container ${darkMode ? 'dark' : 'light'}`}>
-      <div className="ambient-glow ambient-glow--tr" />
-      <div className="ambient-glow ambient-glow--bl" />
-
       <header className="header">
         <div className="header-content">
-          <h1 className="header-title">{t.title}</h1>
+          <span className="wordmark">SIMON DUMAS</span>
           <div className="header-actions">
-            <button onClick={() => window.print()} className="btn-download">
-              <Download size={18} />
+            <button onClick={() => window.print()} className="btn btn--primary">
+              <Download size={15} />
               <span className="btn-text">{t.download}</span>
             </button>
-
             <button
               onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}
-              className="btn-theme"
-              title={lang === 'fr' ? "Switch to English" : "Passer en Français"}
+              className="btn btn--lang"
+              title={t.switchLang}
             >
-              <span style={{ fontSize: '20px', lineHeight: '1' }}>
-                {lang === 'fr' ? '🇫🇷' : '🇬🇧'}
-              </span>
-              <span style={{ marginLeft: '8px', fontSize: '14px', fontWeight: 'bold' }}>
-                {lang.toUpperCase()}
-              </span>
+              {lang === 'fr' ? 'EN' : 'FR'}
             </button>
-
-            <button onClick={() => setDarkMode(!darkMode)} className="btn-theme">
-              {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              className="btn btn--icon"
+              aria-label={darkMode ? 'Light mode' : 'Dark mode'}
+            >
+              {darkMode ? <Sun size={16} /> : <Moon size={16} />}
             </button>
           </div>
         </div>
@@ -412,76 +459,97 @@ export default function CVApp() {
 
       <div className="main-wrapper">
         <div className="grid-container">
-          <aside className="sidebar">
+          <aside className="sidebar tile">
+            <svg className="sidebar-network" viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <path d="M-10 118 L58 92 L112 104 L150 58 L214 74 L262 36 L310 46" />
+              <path d="M58 92 L96 40 L150 58" />
+              <path d="M150 58 L188 122 L262 108" />
+              <circle cx="58" cy="92" r="2" />
+              <circle cx="112" cy="104" r="1.6" />
+              <circle cx="96" cy="40" r="1.6" />
+              <circle className="hub" cx="150" cy="58" r="3" />
+              <circle cx="214" cy="74" r="1.6" />
+              <circle cx="262" cy="36" r="2" />
+              <circle cx="188" cy="122" r="1.6" />
+              <circle cx="262" cy="108" r="1.6" />
+            </svg>
+
             <Reveal delay={0}>
               <div className="avatar-container">
                 <div className="avatar">
-                  <img src="/avatar.JPG" alt={t.title} className="avatar-image" />
+                  <img src={`${PUBLIC}/avatar.JPG`} alt={t.title} className="avatar-image" />
                 </div>
                 <div className="availability-badge">{t.status}</div>
               </div>
-              <h2 className="sidebar-name">{t.title}</h2>
-              <p className="sidebar-subtitle" style={{ whiteSpace: 'pre-line' }}>
-                {typedSubtitle}<span className="typing-cursor">|</span>
-              </p>
+              <h1 className="sidebar-name">{t.title}</h1>
+              <p className="sidebar-subtitle">{t.subtitle}</p>
             </Reveal>
 
-            <Reveal delay={150}>
+            <Reveal delay={120}>
               <div className="sidebar-section">
-                <h3 className="section-label">{t.contact}</h3>
-                <a href="https://cv.wingfuel.fr" target="_blank" rel="noopener noreferrer" className="contact-item">
-                  <Globe size={18} className="contact-icon" />
-                  <span className="contact-text">cv.wingfuel.fr</span>
+                <h2 className="label">{t.contact}</h2>
+                <a href="https://wingaerosystems.com" target="_blank" rel="noopener noreferrer" className="contact-item">
+                  <Globe size={15} className="contact-icon" />
+                  <span>wingaerosystems.com</span>
+                </a>
+                <a href="https://www.linkedin.com/in/simon-dumas-38b8a522b" target="_blank" rel="noopener noreferrer" className="contact-item">
+                  <Linkedin size={15} className="contact-icon" />
+                  <span>linkedin.com/in/simon-dumas</span>
+                </a>
+                <a href="https://github.com/SimDms29" target="_blank" rel="noopener noreferrer" className="contact-item">
+                  <Github size={15} className="contact-icon" />
+                  <span>github.com/SimDms29</span>
                 </a>
                 <a href="mailto:dumassimon22@gmail.com" className="contact-item">
-                  <Mail size={18} className="contact-icon" />
-                  <span className="contact-text">dumassimon22@gmail.com</span>
+                  <Mail size={15} className="contact-icon" />
+                  <span>dumassimon22@gmail.com</span>
                 </a>
-                <a href="tel:0769684922" className="contact-item">
-                  <Phone size={18} className="contact-icon" />
-                  <span className="contact-text">07 69 68 49 22</span>
+                <a href="tel:+33769684922" className="contact-item">
+                  <Phone size={15} className="contact-icon" />
+                  <span>07 69 68 49 22</span>
                 </a>
                 <div className="contact-item">
-                  <MapPin size={18} className="contact-icon" />
-                  <span className="contact-text">Brest, France</span>
+                  <MapPin size={15} className="contact-icon" />
+                  <span>Brest, France</span>
                 </div>
                 <div className="contact-item">
-                  <span className="contact-text">{t.license}</span>
+                  <Car size={15} className="contact-icon" />
+                  <span>{t.license}</span>
                 </div>
+                <a href="https://cv.wingfuel.fr" target="_blank" rel="noopener noreferrer" className="contact-item contact-item--cv">
+                  <ArrowUpRight size={15} className="contact-icon" />
+                  <span>cv.wingfuel.fr</span>
+                </a>
               </div>
             </Reveal>
 
-            <Reveal delay={250}>
-              <div className="sidebar-section">
-                <h3 className="section-label">{t.skills}</h3>
-                <div className="skills-container">
-                  {skillsList.map((skill, index) => (
-                    <span key={index} className="skill-tag">{skill}</span>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={350}>
+            <Reveal delay={220}>
               <div className="stats-strip">
+                <div className="stat-item">
+                  <span className="stat-value"><CountUp to={2} /></span>
+                  <span className="stat-label">{t.statLabels.products}</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value"><CountUp to={175} /></span>
+                  <span className="stat-label">{t.statLabels.operators}</span>
+                </div>
                 <div className="stat-item">
                   <span className="stat-value"><CountUp to={140} suffix="+" /></span>
                   <span className="stat-label">{t.statLabels.flight}</span>
                 </div>
-                <div className="stat-item">
-                  <span className="stat-value"><CountUp to={965} /></span>
-                  <span className="stat-label">TOEIC</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-value"><CountUp to={2} /></span>
-                  <span className="stat-label">{t.statLabels.internships}</span>
-                </div>
               </div>
             </Reveal>
 
-            <Reveal delay={450}>
+            <Reveal delay={300}>
               <div className="sidebar-section">
-                <h3 className="section-label">{t.languages}</h3>
+                <h2 className="label">{t.skills}</h2>
+                <Stack items={skillsList} />
+              </div>
+            </Reveal>
+
+            <Reveal delay={380}>
+              <div className="sidebar-section sidebar-section--languages">
+                <h2 className="label">{t.languages}</h2>
                 <div className="languages-container">
                   {t.langItems.map((item, i) => (
                     <div key={i} className="language-item">
@@ -489,59 +557,98 @@ export default function CVApp() {
                         <span>{item.flag}</span>
                         <span className="language-name">{item.name}</span>
                       </div>
-                      <p className="language-level" style={{ whiteSpace: 'pre-line' }}>{item.level}</p>
+                      <p className="language-level">{item.level}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </Reveal>
+
+            {/* Version papier : formation, aviation et références passent dans la colonne pour tenir sur une page */}
+            <div className="print-only">
+              <div className="sidebar-section">
+                <h2 className="label">{s.formation.title}</h2>
+                {s.formation.items.map((form, i) => (
+                  <div key={i} className="aside-entry">
+                    <span className="aside-date">{form.date}</span>
+                    <p className="aside-title">{form.title}</p>
+                    <p className="aside-sub">{form.school} · {form.desc}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="sidebar-section">
+                <h2 className="label">{s.activites.title}</h2>
+                <img src={`${PUBLIC}/avion.PNG`} alt="" className="aside-photo" />
+                <div className="aside-entry">
+                  <span className="aside-date">{s.activites.ppl.date}</span>
+                  <p className="aside-title">{s.activites.ppl.title}</p>
+                  <p className="aside-sub">{s.activites.ppl.school}</p>
+                  <p className="aside-sub">{s.activites.ppl.desc}</p>
+                </div>
+              </div>
+              <div className="sidebar-section sidebar-section--last">
+                <h2 className="label">{s.references.title}</h2>
+                {s.references.items.map((r, i) => (
+                  <div key={i} className="aside-entry">
+                    <p className="aside-title">{r.name}</p>
+                    <p className="aside-sub">{r.company}</p>
+                    <p className="aside-sub">{r.email}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </aside>
 
           <main className="main-content">
             <Reveal>
-              <section id="profil" className={`content-section ${activeSection === 'profil' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.profil.title}</h2>
-                <p className="section-text">{t.sections.profil.text}</p>
+              <section id="profil" className={sectionClass('profil')}>
+                <h2 className="section-title">{s.profil.title}</h2>
+                <p className="lead">{s.profil.text}</p>
               </section>
             </Reveal>
 
             <Reveal>
-              <section id="services" className={`content-section ${activeSection === 'services' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.services.title}</h2>
-                <p className="section-subtitle-tag">{t.sections.services.subtitle}</p>
-                <p className="section-text" style={{ marginBottom: '1.5rem' }}>{t.sections.services.intro}</p>
-                <div className="services-grid">
-                  {t.sections.services.cards.map((card, i) => (
-                    <Reveal key={i} delay={i * 90} className="service-reveal">
-                      <div className="service-card">
-                        {i === 0 && <Database className="service-icon" size={24} />}
-                        {i === 1 && <Code className="service-icon" size={24} />}
-                        {i === 2 && <Rocket className="service-icon" size={24} />}
-                        {i === 3 && <Wrench className="service-icon" size={24} />}
-                        <h3 className="service-title">{card.title}</h3>
-                        <p className="service-text">{card.text}</p>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-              </section>
-            </Reveal>
-
-            <Reveal>
-              <section id="experience" className={`content-section ${activeSection === 'experience' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.experience.title}</h2>
+              <section id="experience" className={sectionClass('experience')}>
+                <h2 className="section-title">{s.experience.title}</h2>
                 <div className="timeline-list-container">
-                  {t.sections.experience.items.map((exp, i) => (
-                    <Reveal key={i} delay={i * 120}>
+                  {s.experience.items.map((exp, i) => (
+                    <Reveal key={i} delay={i * 100}>
                       <div className="timeline">
-                        <div className={`timeline-dot ${i === 0 ? 'primary' : 'secondary'}`} />
+                        <div className={`timeline-dot${i === 0 ? '' : ' muted'}`} />
                         <div className="timeline-content">
                           <span className="timeline-badge">{exp.date}</span>
                           <h3 className="timeline-title">{exp.job}</h3>
-                          <p className="timeline-subtitle">{exp.company}</p>
-                          <ul className="timeline-list">
-                            {exp.tasks.map((task, j) => <li key={j}>{task}</li>)}
-                          </ul>
+                          {exp.was ? (
+                            <a href={exp.was.url} target="_blank" rel="noopener noreferrer" className="was-mark">
+                              <Plane />
+                              <WasWordmark />
+                              <span className="was-where">{exp.was.where}</span>
+                            </a>
+                          ) : (
+                            <p className="timeline-subtitle">
+                              {exp.company}
+                              {exp.link && (
+                                <>
+                                  {' · '}
+                                  <a href={exp.link.url} target="_blank" rel="noopener noreferrer" className="inline-link">
+                                    {exp.link.label}<ArrowUpRight size={12} className="link-arrow" />
+                                  </a>
+                                </>
+                              )}
+                            </p>
+                          )}
+                          {exp.intro && <p className="timeline-description">{exp.intro}</p>}
+                          {exp.tasks && (
+                            <ul className="timeline-list">
+                              {exp.tasks.map((task, j) => <li key={j}>{task}</li>)}
+                            </ul>
+                          )}
+                          {exp.stack && <Stack items={exp.stack} />}
+                          {exp.products && (
+                            <div className="products">
+                              {exp.products.map((p, j) => <ProductCard key={j} p={p} />)}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </Reveal>
@@ -550,67 +657,35 @@ export default function CVApp() {
               </section>
             </Reveal>
 
-            <Reveal>
-              <section id="projets" className={`content-section ${activeSection === 'projets' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.projets.title}</h2>
-
-                {t.sections.projets.items.map((proj, i) => (
-                  <Reveal key={i} delay={i * 80}>
-                    <div className={`portfolio-featured${proj.badgeType === 'production' ? ' production' : ''}`}>
-                      <span className={`proj-badge proj-badge--${proj.badgeType}`}>{proj.badgeLabel}</span>
-                      <h3 className="portfolio-featured-title">{proj.title}</h3>
-                      <p className="portfolio-featured-subtitle">{proj.subtitle}</p>
-                      <p className="portfolio-featured-desc">{proj.desc}</p>
-                      <div className="portfolio-stack">
-                        {proj.stack.map((s, j) => <span key={j} className="stack-tag">{s}</span>)}
-                      </div>
-                      <a href={proj.link.url} target="_blank" rel="noopener noreferrer" className="portfolio-link">
-                        <ExternalLink size={14} />
-                        {proj.link.label}
-                      </a>
-                    </div>
-                  </Reveal>
-                ))}
-
-                <div className="portfolio-grid">
-                  {t.sections.projets.secondary.map((proj, i) => (
-                    <Reveal key={i} delay={80} className="portfolio-card-reveal">
-                      <div className="portfolio-card">
-                        <span className={`proj-badge proj-badge--${proj.badgeType}`}>{proj.badgeLabel}</span>
-                        <h3 className="portfolio-card-title">{proj.title}</h3>
-                        <p className="portfolio-card-subtitle">{proj.subtitle}</p>
-                        <p className="portfolio-card-desc">{proj.desc}</p>
-                        <div className="portfolio-stack">
-                          {proj.stack.map((s, j) => <span key={j} className="stack-tag">{s}</span>)}
+            <Reveal className="no-print">
+              <section id="services" className={sectionClass('services')}>
+                <h2 className="section-title">{s.services.title}</h2>
+                <p className="section-tag">{s.services.tag}</p>
+                <div className="services-grid">
+                  {s.services.cards.map((card, i) => {
+                    const Icon = serviceIcons[i];
+                    return (
+                      <Reveal key={i} delay={i * 80} className="service-reveal">
+                        <div className="service-card">
+                          <Icon className="service-icon" size={20} strokeWidth={1.6} />
+                          <h3 className="service-title">{card.title}</h3>
+                          <p className="service-text">{card.text}</p>
                         </div>
-                        <a href={proj.link.url} target="_blank" rel="noopener noreferrer" className="portfolio-card-link">
-                          <ExternalLink size={12} /> {proj.link.label}
-                        </a>
-                      </div>
-                    </Reveal>
-                  ))}
-
-                  <Reveal delay={160}>
-                    <div className="portfolio-mention">
-                      <span className="mention-label">{t.sections.projets.mention.label}</span>
-                      <a href={t.sections.projets.mention.url} target="_blank" rel="noopener noreferrer" className="mention-item">
-                        <span className="mention-title">{t.sections.projets.mention.title}</span>
-                        <span className="mention-desc">{t.sections.projets.mention.desc}</span>
-                      </a>
-                    </div>
-                  </Reveal>
+                      </Reveal>
+                    );
+                  })}
                 </div>
               </section>
             </Reveal>
 
-            <Reveal>
-              <section id="formation" className={`content-section ${activeSection === 'formation' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.formation.title}</h2>
-                <div className="timeline-list-container">
-                  {t.sections.formation.items.map((form, i) => (
-                    <Reveal key={i} delay={i * 100}>
+            <Reveal className="no-print">
+              <section id="formation" className={sectionClass('formation')}>
+                <h2 className="section-title">{s.formation.title}</h2>
+                <div className="timeline-list-container timeline-list-container--tight">
+                  {s.formation.items.map((form, i) => (
+                    <Reveal key={i} delay={i * 80}>
                       <div className="timeline">
-                        <div className="timeline-dot primary" />
+                        <div className={`timeline-dot${i === 0 ? '' : ' muted'}`} />
                         <div className="timeline-content">
                           <span className="timeline-badge">{form.date}</span>
                           <h3 className="timeline-title">{form.title}</h3>
@@ -624,36 +699,53 @@ export default function CVApp() {
               </section>
             </Reveal>
 
-            <Reveal>
-              <section id="activites" className={`content-section ${activeSection === 'activites' ? 'active' : ''}`}>
-                <h2 className="section-title">{t.sections.activites.title}</h2>
+            <Reveal className="no-print">
+              <section id="activites" className={sectionClass('activites')}>
+                <h2 className="section-title">{s.activites.title}</h2>
                 <div className="activites-layout">
                   <div className="timeline">
-                    <div className="timeline-dot accent" />
+                    <div className="timeline-dot" />
                     <div className="timeline-content">
-                      <span className="timeline-badge accent">{t.sections.activites.ppl.date}</span>
-                      <h3 className="timeline-title">{t.sections.activites.ppl.title}</h3>
-                      <p className="timeline-subtitle">{t.sections.activites.ppl.school}</p>
-                      <p className="timeline-description">{t.sections.activites.ppl.desc}</p>
+                      <span className="timeline-badge">{s.activites.ppl.date}</span>
+                      <h3 className="timeline-title">{s.activites.ppl.title}</h3>
+                      <p className="timeline-subtitle">{s.activites.ppl.school}</p>
+                      <p className="timeline-description">{s.activites.ppl.desc}</p>
                     </div>
                   </div>
                   <div className="avion-photo-wrapper">
-                    <img src="/avion.PNG" alt="Flight" className="avion-photo" />
+                    <img src={`${PUBLIC}/avion.PNG`} alt="" className="avion-photo" />
                   </div>
                 </div>
               </section>
             </Reveal>
 
             <Reveal>
-              <section className="content-section">
-                <h2 className="section-title">References</h2>
-                <div className="references-grid">
-                  <div className="reference-card reference-card--full">
-                    <h3 className="reference-name">Damien Archer</h3>
-                    <p className="reference-company">CRNA Ouest, Pôle DATA</p>
-                    <p className="reference-info">📧 damien.archer@aviation-civile.gouv.fr</p>
+              <section id="projets" className={sectionClass('projets')}>
+                <h2 className="section-title">{s.projets.title}</h2>
+                <ul className="other-list">
+                  {s.projets.items.map((p, i) => (
+                    <li key={i}>
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="other-item">
+                        <span className="other-name">{p.title}</span>
+                        <span className="other-desc">{p.desc}</span>
+                        <ArrowUpRight size={15} className="other-arrow" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
+
+            <Reveal className="no-print">
+              <section id="references" className={sectionClass('references')}>
+                <h2 className="section-title">{s.references.title}</h2>
+                {s.references.items.map((r, i) => (
+                  <div key={i} className="reference-card">
+                    <h3 className="reference-name">{r.name}</h3>
+                    <p className="reference-company">{r.company}</p>
+                    <a href={`mailto:${r.email}`} className="reference-info">{r.email}</a>
                   </div>
-                </div>
+                ))}
               </section>
             </Reveal>
           </main>
@@ -662,6 +754,7 @@ export default function CVApp() {
 
       <footer className="footer">
         <div className="footer-content">
+          <Plane className="footer-plane" />
           <p className="footer-text">{t.footer}</p>
         </div>
       </footer>
