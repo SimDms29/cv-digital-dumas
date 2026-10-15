@@ -31,6 +31,7 @@ body.dark-mode,
   --plane:     #F4F7FB;
   --live:      #5FD3A6;
   --wingjobs:  #34d399;
+  --tint:      rgba(110, 168, 232, .12);
   --hero-glow: #0B2144;
   --header-bg: rgba(6, 21, 45, .82);
   --net-line:  rgba(159, 200, 245, .13);
@@ -57,6 +58,7 @@ body.light-mode,
   --plane:     #0E2A52;
   --live:      #1F8A5B;
   --wingjobs:  #059669;
+  --tint:      rgba(42, 103, 174, .08);
   --hero-glow: #FFFFFF;
   --header-bg: rgba(243, 246, 250, .85);
   --net-line:  rgba(27, 79, 143, .16);
@@ -363,6 +365,14 @@ a.contact-item:hover { color: var(--text-1); }
   font-size: .72rem;
   color: var(--text-2);
   white-space: nowrap;
+}
+/* Compétence mise en avant : la programmation agentique */
+.chips li.chip--lead {
+  border-color: var(--border-hi);
+  background: var(--tint);
+  color: var(--accent-hi);
+  font-weight: 500;
+  white-space: normal;
 }
 
 .stats-strip {
@@ -940,10 +950,11 @@ a.contact-item:hover { color: var(--text-1); }
     --text-2:    #3D526E;
     --text-3:    #6A7E98;
     --border:    #D6DFEA;
-    --border-hi: #D6DFEA;
+    --border-hi: #9DB8DA;
     --plane:     #0E2A52;
     --live:      #1F8A5B;
     --wingjobs:  #059669;
+    --tint:      #EAF1FA;
     --tile-bg:   none;
     --card-bg:   #F5F8FC;
     background: #FFFFFF !important;

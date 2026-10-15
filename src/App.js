@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Moon, Sun, Download, Mail, Phone, MapPin, Globe, Linkedin, Github, Car,
+  Moon, Sun, Download, Mail, Phone, MapPin, Globe, Linkedin, Car,
   AppWindow, Database, Workflow, Server, ArrowUpRight
 } from 'lucide-react';
 import './App.css';
@@ -100,6 +100,7 @@ const content = {
     contact: "Contact",
     license: "Permis B",
     skills: "Expertise technique",
+    skillLead: "Programmation agentique",
     languages: "Langues",
     statLabels: { products: 'produits en service', operators: 'opérateurs suivis', flight: 'h de vol' },
     langItems: [
@@ -233,6 +234,7 @@ const content = {
     contact: "Contact",
     license: "Driving licence",
     skills: "Technical expertise",
+    skillLead: "Agentic coding",
     languages: "Languages",
     statLabels: { products: 'live products', operators: 'operators tracked', flight: 'flight hrs' },
     langItems: [
@@ -368,9 +370,10 @@ const serviceIcons = [AppWindow, Database, Workflow, Server];
 
 const sectionIds = ['profil', 'services', 'experience', 'projets', 'formation', 'activites', 'references'];
 
-function Stack({ items }) {
+function Stack({ items, lead }) {
   return (
     <ul className="chips">
+      {lead && <li className="chip--lead">{lead}</li>}
       {items.map((s, i) => <li key={i}>{s}</li>)}
     </ul>
   );
@@ -496,10 +499,6 @@ export default function CVApp() {
                   <Linkedin size={15} className="contact-icon" />
                   <span>linkedin.com/in/simon-dumas</span>
                 </a>
-                <a href="https://github.com/SimDms29" target="_blank" rel="noopener noreferrer" className="contact-item">
-                  <Github size={15} className="contact-icon" />
-                  <span>github.com/SimDms29</span>
-                </a>
                 <a href="mailto:dumassimon22@gmail.com" className="contact-item">
                   <Mail size={15} className="contact-icon" />
                   <span>dumassimon22@gmail.com</span>
@@ -543,7 +542,7 @@ export default function CVApp() {
             <Reveal delay={300}>
               <div className="sidebar-section">
                 <h2 className="label">{t.skills}</h2>
-                <Stack items={skillsList} />
+                <Stack items={skillsList} lead={t.skillLead} />
               </div>
             </Reveal>
 
