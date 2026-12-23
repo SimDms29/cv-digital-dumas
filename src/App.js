@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Moon, Sun, Download, Mail, Phone, MapPin, Globe, Linkedin, Car,
-  AppWindow, Database, Workflow, Server, ArrowUpRight
+  AppWindow, Compass, Workflow, Server, ArrowUpRight
 } from 'lucide-react';
 import './App.css';
 
@@ -96,11 +96,11 @@ const content = {
     subtitle: "Data & Software Engineer\nCo-fondateur · Wing Aero Systems",
     download: "Télécharger PDF",
     switchLang: "Switch to English",
-    status: "Disponible pour missions",
     contact: "Contact",
     license: "Permis B",
     skills: "Expertise technique",
-    skillLead: "Programmation agentique",
+    skillLead: "Architecture logicielle",
+    skillsDesign: ["Conception d'API", "Programmation agentique"],
     languages: "Langues",
     statLabels: { products: 'produits en service', operators: 'opérateurs suivis', flight: 'h de vol' },
     langItems: [
@@ -110,15 +110,15 @@ const content = {
     sections: {
       profil: {
         title: "Profil",
-        text: "Data & software engineer. Alternant à la DGAC (CRNA-Ouest), j'y fiabilise des pipelines de données aéronautiques (XML / AIXM, SQL). Je suis aussi co-fondateur de Wing Aero Systems, qui conçoit des logiciels pour les aéroclubs, les pilotes et les opérateurs. Pilote privé sur mon temps libre."
+        text: "Ingénieur data et logiciel, je conçois des applications de bout en bout : comprendre le métier, choisir l'architecture, mettre en production et faire durer. Alternant à la DGAC (CRNA-Ouest), j'y fiabilise des pipelines de données aéronautiques. En freelance et avec Wing Aero Systems, dont je suis co-fondateur, je développe des outils métier pour des organisations et pour l'aérien. Pilote privé."
       },
       services: {
         title: "Ce que je fais",
         tag: "Freelance & Wing Aero Systems · en parallèle de l'alternance DGAC",
         cards: [
+          { title: "Conseil & conception", text: "Cadrer le besoin, choisir entre acheter et développer, définir l'architecture." },
           { title: "Applications métier", text: "Web apps pour les processus internes (saisie, suivi, validation), sur ordinateur et mobile. FastAPI, React, PWA." },
-          { title: "Data engineering", text: "Collecte, consolidation et contrôle de données : pipelines ETL, tableaux de bord, rapports et exports." },
-          { title: "Intégration de systèmes", text: "Connecter les logiciels existants (API, ATS, fichiers XML / CSV) pour supprimer les doubles saisies." },
+          { title: "Data & intégration", text: "Pipelines ETL, tableaux de bord et connexion des logiciels existants (API, XML / CSV) pour supprimer les doubles saisies." },
           { title: "Hébergement & exploitation", text: "VPS mutualisé, Docker, reverse-proxy TLS, sauvegardes chiffrées, supervision et maintenance." }
         ]
       },
@@ -146,10 +146,10 @@ const content = {
                 logo: "wingjobs",
                 kind: "Produit · En service",
                 live: true,
-                facts: ["175 opérateurs", "700+ offres ouvertes", "scan toutes les 3 h"],
-                desc: "Agrège les offres pilote publiées sur les sites carrière des compagnies, opérateurs ACMI et d'aviation d'affaires (Europe, Golfe, Amérique du Nord), via API d'ATS, scraping et Playwright. Offres normalisées (rôle, QT, base, heures exigées), chaque chiffre extrait gardant la phrase qui le justifie ; détection des nouvelles offres et des postes pourvus, filtrage selon la licence du pilote, alertes email, rapports mensuels du marché.",
+                facts: ["300+ opérateurs", "1 000+ offres ouvertes", "scan toutes les 3 h"],
+                desc: "Agrège les offres pilote publiées sur les sites carrière des compagnies, opérateurs ACMI et d'aviation d'affaires (Europe, Golfe, Amérique du Nord, Australie), via API d'ATS, scraping et Playwright. Offres normalisées (rôle, QT, base, heures exigées), chaque chiffre extrait gardant la phrase qui le justifie ; détection des nouvelles offres et des postes pourvus, filtrage selon la licence du pilote, alertes email, rapports mensuels du marché.",
                 stack: ["Python", "FastAPI", "APScheduler", "Playwright", "SQLite", "React", "Leaflet"],
-                url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr"
+                url: "https://wingjobs.fr", label: "wingjobs.fr"
               }
             ]
           },
@@ -158,11 +158,13 @@ const content = {
             job: "Développeur Full Stack · Freelance",
             company: "France Danse Fédération · fédération nationale",
             link: { url: "https://francedansefederation.com", label: "francedansefederation.com" },
+            intro: "Conception et mise en production de la plateforme nationale de gestion de la fédération et de ses compétitions.",
             tasks: [
-              "Mission au forfait : cadrage et chiffrage en modules, audit de l'ancien site, évolutions sur demande du client",
-              "Site public Astro optimisé SEO, avec une charte graphique créée de zéro",
-              "Application métier pour les structures affiliées et la fédération : adhérents et réinscription annuelle, import CSV/Excel avec rapport d'erreurs, licences PDF générées et envoyées automatiquement, inscriptions aux stages et compétitions, tableau de bord et exports",
-              "Sécurité & RGPD : minimisation des données, sessions httpOnly avec protection CSRF, limitation des tentatives de connexion, durcissement post-pentest ; CI GitHub Actions, tests pytest, sauvegardes"
+              { lead: "Centralisation métier :", text: "clubs, adhérents, licences et inscriptions réunis dans une seule application, à la place des formulaires et tableurs échangés par e-mail et courrier" },
+              { lead: "Notation mobile :", text: "remplacement des feuilles de notes papier par une application sur téléphone pour les juges, utilisable même en cas de coupure réseau" },
+              { lead: "Résultats en direct :", text: "calcul automatique des classements selon le règlement officiel et diffusion pendant l'épreuve" },
+              { lead: "Solution éprouvée :", text: "utilisée en compétition nationale, au service de milliers d'adhérents" },
+              { lead: "Architecture :", text: "conception de bout en bout, du modèle de données au déploiement automatisé" }
             ],
             stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Tailwind", "Docker", "CI/CD"]
           },
@@ -230,11 +232,11 @@ const content = {
     subtitle: "Data & Software Engineer\nCo-founder · Wing Aero Systems",
     download: "Download PDF",
     switchLang: "Passer en français",
-    status: "Available for projects",
     contact: "Contact",
     license: "Driving licence",
     skills: "Technical expertise",
-    skillLead: "Agentic coding",
+    skillLead: "Software architecture",
+    skillsDesign: ["API design", "Agentic coding"],
     languages: "Languages",
     statLabels: { products: 'live products', operators: 'operators tracked', flight: 'flight hrs' },
     langItems: [
@@ -244,15 +246,15 @@ const content = {
     sections: {
       profil: {
         title: "Profile",
-        text: "Data & software engineer. Apprentice at the French civil aviation authority (DGAC, CRNA-Ouest), where I make aeronautical data pipelines more reliable (XML / AIXM, SQL). I'm also co-founder of Wing Aero Systems, which builds software for flying clubs, pilots and operators. Private pilot in my spare time."
+        text: "Data and software engineer, I design applications end to end: understanding the business, choosing the architecture, shipping to production and keeping it running. As an apprentice at the French civil aviation authority (DGAC, CRNA-Ouest), I make aeronautical data pipelines more reliable. As a freelancer and with Wing Aero Systems, which I co-founded, I build business tools for organizations and for aviation. Private pilot."
       },
       services: {
         title: "What I do",
         tag: "Freelance & Wing Aero Systems · alongside my DGAC apprenticeship",
         cards: [
+          { title: "Consulting & design", text: "Scoping the need, deciding whether to buy or build, defining the architecture." },
           { title: "Business applications", text: "Web apps for internal processes (data entry, tracking, approval), on desktop and mobile. FastAPI, React, PWA." },
-          { title: "Data engineering", text: "Collecting, consolidating and checking data: ETL pipelines, dashboards, reports and exports." },
-          { title: "Systems integration", text: "Connecting existing software (APIs, ATS, XML / CSV files) to remove duplicate data entry." },
+          { title: "Data & integration", text: "ETL pipelines, dashboards and links between existing software (APIs, XML / CSV) to remove duplicate data entry." },
           { title: "Hosting & operations", text: "Shared VPS, Docker, TLS reverse proxy, encrypted backups, monitoring and maintenance." }
         ]
       },
@@ -280,10 +282,10 @@ const content = {
                 logo: "wingjobs",
                 kind: "Product · Live",
                 live: true,
-                facts: ["175 operators", "700+ open positions", "scanned every 3 h"],
-                desc: "Aggregates pilot vacancies from the career sites of airlines, ACMI and business aviation operators (Europe, Gulf, North America) through ATS APIs, scraping and Playwright. Listings are normalized (role, type rating, base, required hours) and every extracted figure keeps the sentence that supports it; new and filled positions are detected, jobs are filtered by the pilot's licence, with email alerts and monthly market reports.",
+                facts: ["300+ operators", "1,000+ open positions", "scanned every 3 h"],
+                desc: "Aggregates pilot vacancies from the career sites of airlines, ACMI and business aviation operators (Europe, Gulf, North America, Australia) through ATS APIs, scraping and Playwright. Listings are normalized (role, type rating, base, required hours) and every extracted figure keeps the sentence that supports it; new and filled positions are detected, jobs are filtered by the pilot's licence, with email alerts and monthly market reports.",
                 stack: ["Python", "FastAPI", "APScheduler", "Playwright", "SQLite", "React", "Leaflet"],
-                url: "https://jobs.wingfuel.fr", label: "jobs.wingfuel.fr"
+                url: "https://wingjobs.fr", label: "wingjobs.fr"
               }
             ]
           },
@@ -292,11 +294,13 @@ const content = {
             job: "Full Stack Developer · Freelance",
             company: "France Danse Fédération · national dance federation",
             link: { url: "https://francedansefederation.com", label: "francedansefederation.com" },
+            intro: "Design and production launch of the national platform that runs the federation and its competitions.",
             tasks: [
-              "Fixed-price engagement: scoped and quoted in modules, audit of the legacy site, ongoing change requests from the client",
-              "SEO-optimized public Astro site, with a visual identity designed from scratch",
-              "Business application for affiliated clubs and the federation: members and yearly re-registration, CSV/Excel import with error reports, PDF licences generated and emailed automatically, course and competition registrations, dashboard and exports",
-              "Security & GDPR: data minimization, httpOnly sessions with CSRF protection, login rate limiting, post-pentest hardening; GitHub Actions CI, pytest tests, backups"
+              { lead: "One central system:", text: "clubs, members, licences and registrations in a single application, replacing forms and spreadsheets sent by email and post" },
+              { lead: "Mobile scoring:", text: "paper score sheets replaced by a phone application for judges, usable even when the network drops" },
+              { lead: "Live results:", text: "rankings computed automatically under the official rules and published during the event" },
+              { lead: "Proven in use:", text: "used at a national competition, serving thousands of members" },
+              { lead: "Architecture:", text: "designed end to end, from the data model to automated deployment" }
             ],
             stack: ["FastAPI", "PostgreSQL", "React / TS", "Astro", "Tailwind", "Docker", "CI/CD"]
           },
@@ -363,10 +367,10 @@ const content = {
 
 const skillsList = [
   'Python', 'SQL / PostgreSQL', 'ETL', 'XML / AIXM', 'FastAPI', 'React', 'TypeScript',
-  'Playwright', 'Scraping', 'PWA', 'WebSockets', 'Docker', 'Linux / VPS', 'CI/CD'
+  'Playwright', 'PWA', 'WebSockets', 'Docker', 'Linux / VPS', 'CI/CD'
 ];
 
-const serviceIcons = [AppWindow, Database, Workflow, Server];
+const serviceIcons = [Compass, AppWindow, Workflow, Server];
 
 const sectionIds = ['profil', 'services', 'experience', 'projets', 'formation', 'activites', 'references'];
 
@@ -482,7 +486,6 @@ export default function CVApp() {
                 <div className="avatar">
                   <img src={`${PUBLIC}/avatar.JPG`} alt={t.title} className="avatar-image" />
                 </div>
-                <div className="availability-badge">{t.status}</div>
               </div>
               <h1 className="sidebar-name">{t.title}</h1>
               <p className="sidebar-subtitle">{t.subtitle}</p>
@@ -529,7 +532,7 @@ export default function CVApp() {
                   <span className="stat-label">{t.statLabels.products}</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-value"><CountUp to={175} /></span>
+                  <span className="stat-value"><CountUp to={300} suffix="+" /></span>
                   <span className="stat-label">{t.statLabels.operators}</span>
                 </div>
                 <div className="stat-item">
@@ -542,7 +545,7 @@ export default function CVApp() {
             <Reveal delay={300}>
               <div className="sidebar-section">
                 <h2 className="label">{t.skills}</h2>
-                <Stack items={skillsList} lead={t.skillLead} />
+                <Stack items={[...t.skillsDesign, ...skillsList]} lead={t.skillLead} />
               </div>
             </Reveal>
 
@@ -639,7 +642,7 @@ export default function CVApp() {
                           {exp.intro && <p className="timeline-description">{exp.intro}</p>}
                           {exp.tasks && (
                             <ul className="timeline-list">
-                              {exp.tasks.map((task, j) => <li key={j}>{task}</li>)}
+                              {exp.tasks.map((task, j) => <li key={j}>{task.lead ? <><strong>{task.lead}</strong> {task.text}</> : task}</li>)}
                             </ul>
                           )}
                           {exp.stack && <Stack items={exp.stack} />}
