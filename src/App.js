@@ -170,7 +170,7 @@ const content = {
           },
           {
             date: "Avril 2026 – présent",
-            job: "Data Engineer (alternance)",
+            job: "Data Engineer (stage, puis alternance depuis août 2026)",
             company: "DGAC · CRNA-Ouest, Brest",
             tasks: [
               "Optimisation de l'ETL : refonte complète et industrialisation d'un flux monolithique de traitement de données aéronautiques",
@@ -306,7 +306,7 @@ const content = {
           },
           {
             date: "April 2026 – present",
-            job: "Data Engineer (apprenticeship)",
+            job: "Data Engineer (internship, then apprenticeship since August 2026)",
             company: "DGAC (French ATC) · CRNA-Ouest, Brest",
             tasks: [
               "ETL optimization: complete overhaul and industrialization of a monolithic aeronautical data flow",
