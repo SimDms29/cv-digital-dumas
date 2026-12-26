@@ -11,4 +11,5 @@ services:
 
 networks:
   web:
-    external: true
+    external: true         # un réseau par site, partagé avec le seul Caddy du VPS
+    name: web_cv
