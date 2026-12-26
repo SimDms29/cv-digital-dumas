@@ -3,6 +3,9 @@ services:
   cv:
     build: .
     container_name: cv-simon-dumas
+    # Plafonds mesurés le 26/12/2026 (fiche n° 98) : un conteneur qui s'emballe ne fait plus tomber les autres.
+    mem_limit: 282m
+    pids_limit: 141
     restart: unless-stopped
     # Aucun port publié : le Caddy du VPS (/root/emplacement-code/proxy) termine
     # le TLS et joint le conteneur par le réseau `web`.
