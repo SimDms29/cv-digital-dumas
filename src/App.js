@@ -225,7 +225,7 @@ const content = {
         ]
       }
     },
-    footer: "© 2027 Simon Dumas · Data & Software · Wing Aero Systems"
+    footer: `© ${Math.max(2027, new Date().getFullYear())} Simon Dumas · Data & Software · Wing Aero Systems`
   },
   en: {
     title: "Simon Dumas",
@@ -361,7 +361,7 @@ const content = {
         ]
       }
     },
-    footer: "© 2027 Simon Dumas · Data & Software · Wing Aero Systems"
+    footer: `© ${Math.max(2027, new Date().getFullYear())} Simon Dumas · Data & Software · Wing Aero Systems`
   }
 };
 
