@@ -225,7 +225,7 @@ const content = {
         ]
       }
     },
-    footer: "© 2026 Simon Dumas · Data & Software · Wing Aero Systems"
+    footer: "© 2027 Simon Dumas · Data & Software · Wing Aero Systems"
   },
   en: {
     title: "Simon Dumas",
@@ -361,7 +361,7 @@ const content = {
         ]
       }
     },
-    footer: "© 2026 Simon Dumas · Data & Software · Wing Aero Systems"
+    footer: "© 2027 Simon Dumas · Data & Software · Wing Aero Systems"
   }
 };
 
